@@ -23,14 +23,7 @@ sudo nala install -y build-essential fish figlet extrepo vulkan-tools build-esse
 apparmor-utils apparmor-profiles apparmor-profiles-extra wget curl jq software-properties-common gawk shellcheck
 
 # Hblock
-if yn "Do you want to install Hblock?" Y; then
-    curl -o /tmp/hblock 'https://raw.githubusercontent.com/hectorm/hblock/v3.5.1/hblock'
-    echo 'd010cb9e0f3c644e9df3bfb387f42f7dbbffbbd481fb50c32683bbe71f994451  /tmp/hblock' | shasum -c
-    sudo mv /tmp/hblock /usr/local/bin/hblock
-    sudo chown 0:0 /usr/local/bin/hblock
-    sudo chmod 755 /usr/local/bin/hblock
-    hblock
-fi
+if yn "Do you want to install Hblock?" 
 
 # Download Portmaster
 BROWSERS=()
@@ -202,7 +195,12 @@ if yn "Do you want to install Homebrew and Homebrew Apps?" Y; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
     
     # Homebrew Apps
-    brew install distrobox podman fzf ranger btop thefuck trash-cli fastfetch
+    brew install fzf mailsy thefuck trash-cli fastfetch
+
+    # Install Development Apps Homebrew
+    if yn "Install Development Apps From Homebrew?" Y; then
+    brew install distrbox podman thefuck
+    fi  
 
 fi
 
