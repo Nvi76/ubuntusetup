@@ -5,132 +5,138 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # == Package manager (Debian/Ubuntu/Mint) ==
 update_system() { sudo nala full-upgrade -y; }
-enable_svc()    { sudo systemctl enable --now "$@"; }
+enable_svc() { sudo systemctl enable --now "$@"; }
 
 # == UI helpers ==
-RED='\033[91m'; GREEN="\e[38;2;85;207;62m"; YELLOW='\033[1;33m'; NC='\033[0m'
-info()  { echo -e "${YELLOW}=> $1${NC}"; }
-ok()    { echo -e "${GREEN}=> $1${NC}"; }
-err()   { echo -e "${RED}=> $1${NC}"; }
-header(){ echo; echo -e "${GREEN}══ $1 ══${NC}"; }
+RED='\033[91m'
+GREEN="\e[38;2;85;207;62m"
+YELLOW='\033[1;33m'
+NC='\033[0m'
+info() { echo -e "${YELLOW}=> $1${NC}"; }
+ok() { echo -e "${GREEN}=> $1${NC}"; }
+err() { echo -e "${RED}=> $1${NC}"; }
+header() {
+  echo
+  echo -e "${GREEN}══ $1 ══${NC}"
+}
 
 pick() {
-    local prompt=$1 min=$2 max=$3
-    while true; do
-        read -rp "$prompt " choice
-        [[ $choice =~ ^[0-9]+$ ]] && (( choice >= min && choice <= max )) && echo "$choice" && return
-        echo "Enter a number $min-$max."
-    done
+  local prompt=$1 min=$2 max=$3
+  while true; do
+    read -rp "$prompt " choice
+    [[ $choice =~ ^[0-9]+$ ]] && ((choice >= min && choice <= max)) && echo "$choice" && return
+    echo "Enter a number $min-$max."
+  done
 }
 
 yn() {
-    local prompt="${1:-Continue?}" default="${2:-Y}"
-    local timeout=5
-    local reply
-    while true; do
-        if ! read -r -t "$timeout" -rp "$prompt [y/n] (default $default in ${timeout}s): " reply; then
-            echo
-            [[ "$default" == [Yy] ]] && return 0 || return 1
-        fi
+  local prompt="${1:-Continue?}" default="${2:-Y}"
+  local timeout=5
+  local reply
+  while true; do
+    if ! read -r -t "$timeout" -rp "$prompt [y/n] (default $default in ${timeout}s): " reply; then
+      echo
+      [[ "$default" == [Yy] ]] && return 0 || return 1
+    fi
 
-        case "${reply,,}" in
-            y|yes|Y) return 0 ;;
-            n|no|N)  return 1 ;;
-            *) err "Please enter y or n." ;;
-        esac
-    done
+    case "${reply,,}" in
+    y | yes | Y) return 0 ;;
+    n | no | N) return 1 ;;
+    *) err "Please enter y or n." ;;
+    esac
+  done
 }
 
 edu_apps() {
-    echo "Select packages to install:"
-    echo "1) Preschool (TK)"
-    echo "2) Primary (SD)"
-    echo "3) Secondary (SMP-SMA)"
-    echo "4) Tertiary (Collage Level)"
-    echo "5) All"
+  echo "Select packages to install:"
+  echo "1) Preschool (TK)"
+  echo "2) Primary (SD)"
+  echo "3) Secondary (SMP-SMA)"
+  echo "4) Tertiary (Collage Level)"
+  echo "5) All"
 
-    case $(pick "choice [1-5]:" 1 5) in
-        1) sudo nala install -y ubuntu-edu-preschool ;;
-        2) sudo nala install -y ubuntu-edu-primary ;;
-        3) sudo nala install -y ubuntu-edu-secondary ;;
-        4) sudo nala install -y ubuntu-edu-tertiary ;;
-        5) sudo nala install -y ubuntu-edu-preschool ubuntu-edu-primary ubuntu-edu-secondary ubuntu-edu-tertiary ;;
-        *) err "Invalid option" ;;
-    esac
+  case $(pick "choice [1-5]:" 1 5) in
+  1) sudo nala install -y ubuntu-edu-preschool ;;
+  2) sudo nala install -y ubuntu-edu-primary ;;
+  3) sudo nala install -y ubuntu-edu-secondary ;;
+  4) sudo nala install -y ubuntu-edu-tertiary ;;
+  5) sudo nala install -y ubuntu-edu-preschool ubuntu-edu-primary ubuntu-edu-secondary ubuntu-edu-tertiary ;;
+  *) err "Invalid option" ;;
+  esac
 }
 
 # == Security Configs ==
 firejail_install() {
 
-clear
-header "Install & Config Firejail?"
-echo "Do you want to install & config Firejail? (Recommended) WARNING will make system more secure but a bit harder to use (Still works though)"
-echo "1) Yes, Setup Firejail (Laptop)"
-echo "2) Yes, Setup Firejail (PC)"
-echo "3) No, Don't Setup Firejail"
+  clear
+  header "Install & Config Firejail?"
+  echo "Do you want to install & config Firejail? (Recommended) WARNING will make system more secure but a bit harder to use (Still works though)"
+  echo "1) Yes, Setup Firejail (Laptop)"
+  echo "2) Yes, Setup Firejail (PC)"
+  echo "3) No, Don't Setup Firejail"
 
-# Use pick() to force a valid response between 1 and 3
-case $(pick "Choice [1-3]:" 1 3) in
+  # Use pick() to force a valid response between 1 and 3
+  case $(pick "Choice [1-3]:" 1 3) in
 
-      1)
-        # Install necessary packages
-        sudo add-apt-repository ppa:deki/firejail
-        sudo nala update
-        sudo nala install -y firejail firejail-profiles
+  1)
+    # Install necessary packages
+    sudo add-apt-repository ppa:deki/firejail
+    sudo nala update
+    sudo nala install -y firejail firejail-profiles
 
-        # Make folders
-        sudo mkdir -p /etc/firejail/firecfg.d
-        mkdir -p "$HOME/.config/firejail"
-        mkdir -p "$HOME/Allowed"
-        mkdir -p "$HOME/Allowed/AllowedCodes"
-        mkdir -p "$HOME/Allowed/AllowedDocs"
-        mkdir -p "$HOME/Allowed/AllowedPics"
-        mkdir -p "$HOME/.local/share/applications"
-        mkdir -p "$HOME/.mozilla/firefox"
+    # Make folders
+    sudo mkdir -p /etc/firejail/firecfg.d
+    mkdir -p "$HOME/.config/firejail"
+    mkdir -p "$HOME/Allowed"
+    mkdir -p "$HOME/Allowed/AllowedCodes"
+    mkdir -p "$HOME/Allowed/AllowedDocs"
+    mkdir -p "$HOME/Allowed/AllowedPics"
+    mkdir -p "$HOME/.local/share/applications"
+    mkdir -p "$HOME/.mozilla/firefox"
 
-        # Copy configuration files (Laptop-specific configs)
-        cp "$SCRIPT_DIR"/firejail-configs/Laptop/helium.profile ~/.config/firejail/helium.profile
-        cp "$SCRIPT_DIR"/firejail-configs/Laptop/brave.local ~/.config/firejail/brave.local
-        cp "$SCRIPT_DIR"/firejail-configs/Laptop/brave.local ~/.config/firejail/chromium.local
-        cp "$SCRIPT_DIR"/firejail-configs/Laptop/firefox.local ~/.config/firejail/firefox.local
-        cp "$SCRIPT_DIR"/firejail-configs/Laptop/librewolf.local ~/.config/firejail/librewolf.local
+    # Copy configuration files (Laptop-specific configs)
+    cp "$SCRIPT_DIR"/firejail-configs/Laptop/helium.profile ~/.config/firejail/helium.profile
+    cp "$SCRIPT_DIR"/firejail-configs/Laptop/brave.local ~/.config/firejail/brave.local
+    cp "$SCRIPT_DIR"/firejail-configs/Laptop/brave.local ~/.config/firejail/chromium.local
+    cp "$SCRIPT_DIR"/firejail-configs/Laptop/firefox.local ~/.config/firejail/firefox.local
+    cp "$SCRIPT_DIR"/firejail-configs/Laptop/librewolf.local ~/.config/firejail/librewolf.local
 
-        ok "Firejail Config Success"
+    ok "Firejail Config Success"
 
-        # Do firecfg
-        sudo firecfg
+    # Do firecfg
+    sudo firecfg
 
-        # AppArmor Config
-        sudo aa-enforce firejail-default || exit 1
-        sudo systemctl restart apparmor
-        sudo aa-status || exit 1
-        ;;
+    # AppArmor Config
+    sudo aa-enforce firejail-default || exit 1
+    sudo systemctl restart apparmor
+    sudo aa-status || exit 1
+    ;;
 
-      2)
-        # Install necessary packages
-        sudo add-apt-repository ppa:deki/firejail
-        sudo nala update
-        sudo nala install -y firejail firejail-profiles
+  2)
+    # Install necessary packages
+    sudo add-apt-repository ppa:deki/firejail
+    sudo nala update
+    sudo nala install -y firejail firejail-profiles
 
-        # Make folders
-        sudo mkdir -p /etc/firejail/firecfg.d
-        mkdir -p "$HOME/.config/firejail"
-        mkdir -p "$HOME/Allowed"
-        mkdir -p "$HOME/Allowed/AllowedCodes"
-        mkdir -p "$HOME/Allowed/AllowedDocs"
-        mkdir -p "$HOME/Allowed/AllowedPics"
-        mkdir -p "$HOME/.local/share/applications"
-        mkdir -p "$HOME/.config/net.imput.helium"
-        mkdir -p "$HOME/.cache/net.imput.helium"
+    # Make folders
+    sudo mkdir -p /etc/firejail/firecfg.d
+    mkdir -p "$HOME/.config/firejail"
+    mkdir -p "$HOME/Allowed"
+    mkdir -p "$HOME/Allowed/AllowedCodes"
+    mkdir -p "$HOME/Allowed/AllowedDocs"
+    mkdir -p "$HOME/Allowed/AllowedPics"
+    mkdir -p "$HOME/.local/share/applications"
+    mkdir -p "$HOME/.config/net.imput.helium"
+    mkdir -p "$HOME/.cache/net.imput.helium"
 
-        # Copy configuration files (PC-specific configs)
-        cp "$SCRIPT_DIR"/firejail-configs/PC/helium.profile ~/.config/firejail/helium.profile
-        cp "$SCRIPT_DIR"/firejail-configs/PC/brave.local ~/.config/firejail/brave.local
-        cp "$SCRIPT_DIR"/firejail-configs/PC/brave.local ~/.config/firejail/chromium.local
-        cp "$SCRIPT_DIR"/firejail-configs/PC/firefox.local ~/.config/firejail/firefox.local
-        cp "$SCRIPT_DIR"/firejail-configs/PC/librewolf.local ~/.config/firejail/librewolf.local
+    # Copy configuration files (PC-specific configs)
+    cp "$SCRIPT_DIR"/firejail-configs/PC/helium.profile ~/.config/firejail/helium.profile
+    cp "$SCRIPT_DIR"/firejail-configs/PC/brave.local ~/.config/firejail/brave.local
+    cp "$SCRIPT_DIR"/firejail-configs/PC/brave.local ~/.config/firejail/chromium.local
+    cp "$SCRIPT_DIR"/firejail-configs/PC/firefox.local ~/.config/firejail/firefox.local
+    cp "$SCRIPT_DIR"/firejail-configs/PC/librewolf.local ~/.config/firejail/librewolf.local
 
-        sudo tee /etc/firejail/firecfg.d/ExcludedApps.conf > /dev/null << 'EOF'
+    sudo tee /etc/firejail/firecfg.d/ExcludedApps.conf >/dev/null <<'EOF'
 !libreoffice
 !libreoffice-startcenter
 !org.libreoffice.LibreOffice
@@ -142,65 +148,66 @@ case $(pick "Choice [1-3]:" 1 3) in
 !libreoffice-math
 EOF
 
-        info "Excluded Libreoffice"
-        ok "Firejail Config Success"
+    info "Excluded Libreoffice"
+    ok "Firejail Config Success"
 
-        # Do firecfg
-        sudo firecfg
+    # Do firecfg
+    sudo firecfg
 
-        # AppArmor Config
-        sudo aa-enforce firejail-default || exit 1
-        sudo systemctl restart apparmor
-        sudo aa-status || exit 1
-        ;;
+    # AppArmor Config
+    sudo aa-enforce firejail-default || exit 1
+    sudo systemctl restart apparmor
+    sudo aa-status || exit 1
+    ;;
 
-      3)
-        info "Skipping Firejail Installation. "
-        ;;
-    *)
-        err "Invalid choice."
-        ;;
-esac
+  3)
+    info "Skipping Firejail Installation. "
+    ;;
+  *)
+    err "Invalid choice."
+    ;;
+  esac
 }
 
 # == Shell Configs ==
 
 configure_bash() {
 
-    header "Configuring Bash"
+  header "Configuring Bash"
 
-    # bash-completion
-    info "Installing bash-completion..."
-    sudo nala install -y bash-completion
+  # bash-completion
+  info "Installing bash-completion..."
+  sudo nala install -y bash-completion
 
-    # Install Atuin
-    if ! command -v atuin &>/dev/null; then
-        curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
-    fi
+  # Install Atuin
+  if ! command -v atuin &>/dev/null; then
+    curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
+  fi
 
-    # ble.sh
-    if yn "Do you want to install ble.sh?" Y; then
-        echo "How would you like to install ble.sh?"
-        echo "1) Git"
-        echo "2) Nix"
-        case $(pick "[1-2]" 1 2) in
-            '1')
-            git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git /tmp/ble.sh
-            make -C /tmp/ble.sh install PREFIX="$HOME/.local"
-            ;;
-            '2')
-            nix profile install nixpkgs#ble-sh
-            ;;
-            *)
-            err "Invalid choice. Skipping ble.sh."
-        esac
+  # ble.sh
+  if yn "Do you want to install ble.sh?" Y; then
+    echo "How would you like to install ble.sh?"
+    echo "1) Git"
+    echo "2) Nix"
+    case $(pick "[1-2]" 1 2) in
+    '1')
+      git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git /tmp/ble.sh
+      make -C /tmp/ble.sh install PREFIX="$HOME/.local"
+      ;;
+    '2')
+      nix profile install nixpkgs#ble-sh
+      ;;
+    *)
+      err "Invalid choice. Skipping ble.sh."
+      ;;
+    esac
 
-        grep -q "blesh/ble.sh" "$HOME/.bashrc" 2>/dev/null || cat >> "$HOME/.bashrc" << 'EOF'
+    grep -q "blesh/ble.sh" "$HOME/.bashrc" 2>/dev/null || cat >>"$HOME/.bashrc" <<'EOF'
 # ble.sh
 [ -f "$HOME/.local/share/blesh/ble.sh" ] && source "$HOME/.local/share/blesh/ble.sh"
 EOF
 
-        cat > ~/.blerc << 'EOF'
+    cat >~/.blerc <<'EOF'
 bleopt complete_auto_delay=200
 bleopt highlight_syntax=
 bleopt complete_auto_history=
@@ -209,12 +216,12 @@ HISTFILESIZE=10000
 shopt -s histappend
 bleopt edit_bell=vbell
 EOF
-    fi
+  fi
 
-    # Clear pre-existing managed sections using a quick pass of sed
-    sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.bashrc" 2>/dev/null || true
+  # Clear pre-existing managed sections using a quick pass of sed
+  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.bashrc" 2>/dev/null || true
 
-    grep -q "=== setup-base.sh managed block" "$HOME/.bashrc" 2>/dev/null || cat >> "$HOME/.bashrc" << 'BASHEOF'
+  grep -q "=== setup-base.sh managed block" "$HOME/.bashrc" 2>/dev/null || cat >>"$HOME/.bashrc" <<'BASHEOF'
 # === setup-base.sh managed block ===
 eval "$(atuin init bash)"
 
@@ -234,7 +241,7 @@ alias kate="flatpak run org.kde.kate"
 
 # Extra functions
 gitpush_installscript() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push 2>/dev/null || true
@@ -242,7 +249,7 @@ gitpush_installscript() {
 }
 
 gitpush_installscript_force() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push --force 2>/dev/null || true
@@ -292,47 +299,47 @@ fi
 
 # === end of setup-base.sh block ===
 BASHEOF
-    ok "Bash configured at ~/.bashrc"
-    sleep 1
+  ok "Bash configured at ~/.bashrc"
+  sleep 1
 }
 
 configure_zsh() {
 
-    header "Configuring Zsh..."
+  header "Configuring Zsh..."
 
-    # Install Zsh
-    info "Installing Zsh"
-    sudo nala install -y zsh
+  # Install Zsh
+  info "Installing Zsh"
+  sudo nala install -y zsh
 
-    # Install Oh My Zsh
-    if [ ! -d "$HOME/.oh-my-zsh" ]; then
-        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-    fi
+  # Install Oh My Zsh
+  if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+  fi
 
-    # Install zsh-autosuggestions
-    if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]; then
-        git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
-    fi
+  # Install zsh-autosuggestions
+  if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]; then
+    git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
+  fi
 
-    # Install zsh-syntax-highlighting
-    if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" ]; then
-        git clone https://github.com/zsh-users/zsh-syntax-highlighting "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting"
-    fi
+  # Install zsh-syntax-highlighting
+  if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" ]; then
+    git clone https://github.com/zsh-users/zsh-syntax-highlighting "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting"
+  fi
 
-    # Configure .zshrc plugins
-    if grep -q "^plugins=" "$HOME/.zshrc" 2>/dev/null; then
-        sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' "$HOME/.zshrc"
-    fi
+  # Configure .zshrc plugins
+  if grep -q "^plugins=" "$HOME/.zshrc" 2>/dev/null; then
+    sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' "$HOME/.zshrc"
+  fi
 
-    # Install Atuin
-    if ! command -v atuin &>/dev/null; then
-        curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
-    fi
+  # Install Atuin
+  if ! command -v atuin &>/dev/null; then
+    curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
+  fi
 
-    # Clear pre-existing managed sections using a quick pass of sed
-    sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.zshrc" 2>/dev/null || true
+  # Clear pre-existing managed sections using a quick pass of sed
+  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.zshrc" 2>/dev/null || true
 
-    grep -q "=== setup-base.sh managed block" "$HOME/.zshrc" 2>/dev/null || cat >> "$HOME/.zshrc" << 'ZSHEOF'
+  grep -q "=== setup-base.sh managed block" "$HOME/.zshrc" 2>/dev/null || cat >>"$HOME/.zshrc" <<'ZSHEOF'
 # === setup-base.sh managed block ===
 eval "$(atuin init zsh)"
 
@@ -351,7 +358,7 @@ alias kate="flatpak run org.kde.kate"
 
 # Extra functions
 gitpush_installscript() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push 2>/dev/null || true
@@ -359,7 +366,7 @@ gitpush_installscript() {
 }
 
 gitpush_installscript_force() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push --force 2>/dev/null || true
@@ -409,33 +416,33 @@ fi
 
 # === end of setup-base.sh block ===
 ZSHEOF
-    ok "Zsh configured at ~/.zshrc"
-    sleep 1
+  ok "Zsh configured at ~/.zshrc"
+  sleep 1
 }
 
 configure_fish() {
 
-    header "Configuring Fish..."
+  header "Configuring Fish..."
 
-    # Install fish if not present
-    if ! command -v fish &>/dev/null; then
-        sudo nala install -y fish
-    fi
+  # Install fish if not present
+  if ! command -v fish &>/dev/null; then
+    sudo nala install -y fish
+  fi
 
-    # Install Atuin
-    if ! command -v atuin &>/dev/null; then
-        curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
-    fi
+  # Install Atuin
+  if ! command -v atuin &>/dev/null; then
+    curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
+  fi
 
-    # Configure fish
-    FISH_CONFIG_DIR="$HOME/.config/fish"
-    FISH_CONFIG_FILE="$FISH_CONFIG_DIR/config.fish"
-    mkdir -p "$FISH_CONFIG_DIR"
+  # Configure fish
+  FISH_CONFIG_DIR="$HOME/.config/fish"
+  FISH_CONFIG_FILE="$FISH_CONFIG_DIR/config.fish"
+  mkdir -p "$FISH_CONFIG_DIR"
 
-    # Clear pre-existing managed sections using a quick pass of sed
-    sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.config/fish/config.fish" 2>/dev/null || true
+  # Clear pre-existing managed sections using a quick pass of sed
+  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.config/fish/config.fish" 2>/dev/null || true
 
-    cat > "$FISH_CONFIG_FILE" << 'FISHEOF'
+  cat >"$FISH_CONFIG_FILE" <<'FISHEOF'
 # === setup-base.sh managed block ===
 if status is-interactive
     set -gx ATUIN_NOBIND true
@@ -468,7 +475,7 @@ alias kate "flatpak run org.kde.kate "
 
 # Extra functions
 function gitpush_installscript
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup
+    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig
         cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
         git push 2>/dev/null; or true
@@ -476,7 +483,7 @@ function gitpush_installscript
 end
 
 function gitpush_installscript_force
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup
+    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig
         cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
         git push --force 2>/dev/null; or true
@@ -564,6 +571,6 @@ end
 
 # === end of setup-base.sh block ===
 FISHEOF
-    ok "Fish configured at $FISH_CONFIG_FILE"
-    sleep 1
+  ok "Fish configured at $FISH_CONFIG_FILE"
+  sleep 1
 }
