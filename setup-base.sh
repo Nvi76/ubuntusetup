@@ -216,14 +216,16 @@ if yn "Do you want to install NixPkg Manager?" N; then
 
 fi
 
-# Installing LazyVim
-if yn "Do you want to install Neovim? & configure LazyVim?" Y; then
+# Installing Neovim
+if yn "Do you want to install Neovim?" Y; then
 
-    # Homebrew apps
+    # Homebrew Neovim
     brew install neovim || {
     err "Warning neovim installation failed. is homebrew installed?"
     exit 1
     }
+
+    if yn "Do you want to install and configure LazyVim?" Y; then
 
     # Files & Folders
     mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null || true
@@ -244,6 +246,8 @@ if yn "Do you want to install Neovim? & configure LazyVim?" Y; then
 
     # Neovim Config
     nvim
+
+    fi
 fi
 
 # Cleanup
