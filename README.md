@@ -1,5 +1,5 @@
-# Linux Mint Setup
-Setup and configuration script for linux mint.
+# Ubuntu and Ubuntu-based Setup
+Setup and configuration script for Ubuntu / Ubuntu based distros.
 This thing is not really meant to be used by anyone else except for me
 
 # 1. Git Manual
