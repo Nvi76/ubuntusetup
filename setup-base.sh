@@ -227,25 +227,25 @@ if yn "Do you want to install Neovim?" Y; then
 
     if yn "Do you want to install and configure LazyVim?" Y; then
 
-    # Files & Folders
-    mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null || true
-    mv ~/.local/share/nvim ~/.local/share/nvim.bak 2>/dev/null || true
-    mv ~/.local/state/nvim ~/.local/state/nvim.bak 2>/dev/null || true
-    mv ~/.cache/nvim ~/.cache/nvim.bak 2>/dev/null || true
+      # Files & Folders
+      mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null || true
+      mv ~/.local/share/nvim ~/.local/share/nvim.bak 2>/dev/null || true
+      mv ~/.local/state/nvim ~/.local/state/nvim.bak 2>/dev/null || true
+      mv ~/.cache/nvim ~/.cache/nvim.bak 2>/dev/null || true
 
-    # Clone LazyVim starter
-    info "Cloning LazyVim starter..."
-    git clone https://github.com/LazyVim/starter ~/.config/nvim
+      # Clone LazyVim starter
+      info "Cloning LazyVim starter..."
+      git clone https://github.com/LazyVim/starter ~/.config/nvim
 
-    # Remove git history
-    rm -rf ~/.config/nvim/.git
+      # Remove git history
+      rm -rf ~/.config/nvim/.git
 
-    # Enable system clipboard
-    mkdir -p ~/.config/nvim/lua/config
-    grep -q "clipboard.*unnamedplus" ~/.config/nvim/lua/config/options.lua 2>/dev/null || echo 'vim.opt.clipboard = "unnamedplus"' >> ~/.config/nvim/lua/config/options.lua
+      # Enable system clipboard
+      mkdir -p ~/.config/nvim/lua/config
+      grep -q "clipboard.*unnamedplus" ~/.config/nvim/lua/config/options.lua 2>/dev/null || echo 'vim.opt.clipboard = "unnamedplus"' >> ~/.config/nvim/lua/config/options.lua
 
-    # Neovim Config
-    nvim
+      # Neovim Config
+      nvim
 
     fi
 fi

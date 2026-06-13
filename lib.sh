@@ -241,7 +241,7 @@ alias kate="flatpak run org.kde.kate"
 
 # Extra functions
 gitpush_installscript() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
+    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push 2>/dev/null || true
@@ -249,7 +249,7 @@ gitpush_installscript() {
 }
 
 gitpush_installscript_force() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
+    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push --force 2>/dev/null || true
@@ -358,7 +358,7 @@ alias kate="flatpak run org.kde.kate"
 
 # Extra functions
 gitpush_installscript() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
+    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push 2>/dev/null || true
@@ -366,7 +366,7 @@ gitpush_installscript() {
 }
 
 gitpush_installscript_force() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig; do
+    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push --force 2>/dev/null || true
@@ -475,7 +475,7 @@ alias kate "flatpak run org.kde.kate "
 
 # Extra functions
 function gitpush_installscript
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig
+    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig
         cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
         git push 2>/dev/null; or true
@@ -483,7 +483,7 @@ function gitpush_installscript
 end
 
 function gitpush_installscript_force
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixconfig
+    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig
         cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
         git push --force 2>/dev/null; or true
