@@ -41,27 +41,15 @@ fi
 
 # Brave Browser
 if yn "Do you want to install Brave Browser?" Y; then
-  info "Use Official Repo or Use Flatpak?"
-  case $(pick "Choice [1-2]" 1 2) in
-  '1')
+  sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+  sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
 
-    # Import Brave Browser's Repo
-    sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-    sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
-
-    sudo nala update
-    sudo nala install -y brave-browser
-    ;;
-
-  '2')
-    flatpak install flathub com.brave.Browser --noninteractive
-    ;;
-  esac
+  sudo nala update
+  sudo nala install -y brave-browser-release
 fi
 
 # Librewolf
 if yn "Do you want to install Librewolf?" Y; then
-  # Enable Librewolf's repo
   sudo extrepo enable librewolf || exit 1
 
   sudo nala update
@@ -74,7 +62,7 @@ if yn "Do you want to install Mullvad Browser?" Y; then
 fi
 
 # Floorp Browser
-if yn "Do you want to install Floorp?" Y; then
+if yn "Do you want to install Floorp?" N; then
   flatpak install flathub one.ablaze.floorp --noninteractive
 fi
 
@@ -86,11 +74,8 @@ fi
 clear
 header "Additional Tools and Games"
 
-# Office
-if yn "Install Office Apps? (Libreoffice & Onlyoffice?)" Y; then
-  if yn "Install Libreoffice?" Y; then sudo nala install -y libreoffice; fi
-  if yn "Install OnlyOffice?" Y; then flatpak install flathub org.onlyoffice.desktopeditors --noninteractive; fi
-fi
+# OnlyOffice
+if yn "Install OnlyOffice?" Y; then flatpak install flathub org.onlyoffice.desktopeditors --noninteractive; fi
 
 # Game Dev
 if yn "Do you want to install GameDev Apps?" Y; then
@@ -120,7 +105,7 @@ if yn "Do you want to install Games aswell?" Y; then
 fi
 
 # Code
-if yn "Do you want to install VSCode" Y; then
+if yn "Do you want to install VSCode" N; then
   # Download VS Code
   info "Downloading VSCode"
   curl -fL \
@@ -134,7 +119,7 @@ if yn "Do you want to install VSCode" Y; then
 fi
 
 # Codium
-if yn "Do you want to install VSCodium" Y; then
+if yn "Do you want to install VSCodium" N; then
   # Import VSCodium keyring
   wget -qO - https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg |
     gpg --dearmor |
@@ -147,18 +132,49 @@ if yn "Do you want to install VSCodium" Y; then
   sudo nala install -y codium
 fi
 
-# Logseq
-if yn "Do you want to install Logseq" Y; then
-  flatpak install flathub com.logseq.Logseq --noninteractive
+# Note taking and others
+if yn "Do you want to install Note-taking apps?" N; then
+  echo "1) Anytype"
+  echo "2) Logseq"
+  echo "3) Obsidian"
+  echo "4) All"
+  echo "5) Skip"
+
+  case $(pick "Choice [1-4]" 1 4) in
+  '1')
+    flatpak install flathub io.anytype.anytype --noninteractive
+    ;;
+
+  '2')
+    flatpak install flathub com.logseq.Logseq --noninteractive
+    ;;
+
+  '3')
+    flatpak install flathub md.obsidian.Obsidian --noninteractive
+    ;;
+
+  '4')
+    flatpak install flathub md.obsidian.Obsidian io.anytype.anytype com.logseq.Logseq --noninteractive
+    ;;
+
+  '5')
+    info "Skipping..."
+    ;;
+
+  *)
+    err "Invalid choice"
+    ;;
+
+  esac
 fi
 
 # Educational Apps
-if yn "Do you want to Educational Apps (Edubuntu)?" Y; then
+if yn "Do you want to Educational Apps (Edubuntu)?" N; then
   edu_apps
 fi
 
 # VirtManager (GnomeBoxes)
-if yn "Do you want to install VirtManager (GnomeBoxes)" Y; then
+if yn "Do you want to install VirtManager (GnomeBoxes)" N; then
   flatpak install flathub org.gnome.Boxes --noninteractive
 fi
 
@@ -167,7 +183,7 @@ clear
 header "AI Tools"
 
 # Ollama
-if yn "Do you want to install Ollama?" Y; then
+if yn "Do you want to install Ollama?" N; then
   info "Installing Dependencies..."
   sudo nala install -y nvidia-cuda-toolkit
 
@@ -187,7 +203,7 @@ if yn "Do you want to install OpenCode?" Y; then
 fi
 
 # Oterm
-if yn "Do you want to install Oterm?" Y; then
+if yn "Do you want to install Oterm?" N; then
   brew install oterm
 
   mkdir -p "$(oterm --data-dir 2>/dev/null || echo ~/.local/share/oterm)" &&
@@ -200,7 +216,7 @@ if yn "Do you want to install Oterm?" Y; then
 fi
 
 # Alpaca
-if yn "Do you want to install Alpaca?" Y; then
+if yn "Do you want to install Alpaca?" N; then
   flatpak install flathub com.jeffser.Alpaca --noninteractive
 fi
 
@@ -214,19 +230,23 @@ if [ -n "$has_ollama" ] || [ -n "$has_opencode" ]; then
   "$SCRIPT_DIR"/ai_confs.sh
 fi
 
-# Install Flatpak apps
-
+# == Flatpaks ==
 clear
 header "Flatpaks"
 if yn "Do you want to install flatpak apps?" Y; then
   flatpak install flathub \
     com.rtosta.zapzap \
     org.telegram.desktop \
-    org.gimp.GIMP \
     com.github.tchx84.Flatseal \
     net.agalwood.Motrix \
     org.localsend.localsend_app \
     org.kde.kate \
+    --noninteractive
+fi
+
+if yn "Do you want to install media apps (Gimp & Kdenlive?)" Y; then
+  flatpak install flathub \
+    org.gimp.GIMP \
     org.kde.kdenlive \
     --noninteractive
 fi

@@ -25,10 +25,10 @@ ssh-keygen -t ed25519 -C "your_email@example.com"
 **3) First-time push (new repo)**
 
 ```bash
-cd ~/Projects/Scripts/linuxmintsetup
+cd ~/Projects/Scripts/ubuntusetup
 git init
-git remote add origin git@github.com:YOUR_USERNAME/linuxmintsetup.git # this is if there's no origin yet
-git remote set-url origin git@github.com:YOUR_USERNAME/linuxmintsetup.git
+git remote add origin git@github.com:YOUR_USERNAME/ubuntusetup.git # this is if there's no origin yet
+git remote set-url origin git@github.com:YOUR_USERNAME/ubuntusetup.git
 git add .
 git commit -m "Initial setup"
 git push -u origin main
@@ -37,7 +37,7 @@ git push -u origin main
 **4) Subsequent pushes**
 
 ```bash
-cd ~/Projects/Scripts/linuxmintsetup
+cd ~/Projects/Scripts/ubuntusetup
 git add .
 git commit -m "description of changes"
 git push
@@ -89,7 +89,7 @@ alias kate="flatpak run org.kde.kate"
 
 # Extra functions
 gitpush_installscript() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in ubuntusetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push 2>/dev/null || true
@@ -97,7 +97,7 @@ gitpush_installscript() {
 }
 
 gitpush_installscript_force() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in ubuntusetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push --force 2>/dev/null || true
@@ -167,7 +167,7 @@ alias kate="flatpak run org.kde.kate"
 
 # Extra functions
 gitpush_installscript() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in ubuntusetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push 2>/dev/null || true
@@ -175,7 +175,7 @@ gitpush_installscript() {
 }
 
 gitpush_installscript_force() {
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup; do
+    for dir in ubuntusetup fedorasetup voidsetup cachysetup nixconfig; do
         cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
         git push --force 2>/dev/null || true
@@ -259,7 +259,7 @@ alias kate "flatpak run org.kde.kate "
 
 # Extra functions
 function gitpush_installscript
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup
+    for dir in ubuntusetup fedorasetup voidsetup cachysetup nixconfig
         cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
         git push 2>/dev/null; or true
@@ -267,7 +267,7 @@ function gitpush_installscript
 end
 
 function gitpush_installscript_force
-    for dir in linuxmintsetup fedorasetup voidsetup cachysetup nixsetup
+    for dir in ubuntusetup fedorasetup voidsetup cachysetup nixconfig
         cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
         git push --force 2>/dev/null; or true

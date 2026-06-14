@@ -185,7 +185,7 @@ configure_bash() {
   fi
 
   # ble.sh
-  if yn "Do you want to install ble.sh?" Y; then
+  if yn "Do you want to install ble.sh?" N; then
     echo "How would you like to install ble.sh?"
     echo "1) Git"
     echo "2) Nix"
@@ -308,8 +308,10 @@ configure_zsh() {
   header "Configuring Zsh..."
 
   # Install Zsh
-  info "Installing Zsh"
-  sudo nala install -y zsh
+  if command -v zsh &>/dev/null; then
+    info "Installing Zsh"
+    sudo nala install -y zsh
+  fi
 
   # Install Oh My Zsh
   if [ ! -d "$HOME/.oh-my-zsh" ]; then
