@@ -32,28 +32,32 @@ sudo nala full-upgrade -y || exit 1
 clear
 header "AI Tools"
 # Update Ollama
-info "Checking for Ollama updates..."
-current_ollama=$(ollama -v 2>/dev/null | awk '{print $NF}' | sed 's/^v//')
-latest_ollama=$(curl -sL https://api.github.com/repos/ollama/ollama/releases/latest | grep -oP '"tag_name": "v\K[^"]*')
+if command -v ollama 2>/dev/null; then
+  info "Checking for Ollama updates..."
+  current_ollama=$(ollama -v 2>/dev/null | awk '{print $NF}' | sed 's/^v//')
+  latest_ollama=$(curl -sL https://api.github.com/repos/ollama/ollama/releases/latest | grep -oP '"tag_name": "v\K[^"]*')
 
-if [ -n "$latest_ollama" ] && [ "$current_ollama" != "$latest_ollama" ]; then
-  info "New Ollama version found: $latest_ollama (Current: $current_ollama). Updating..."
-  curl -fsSL https://ollama.com/install.sh | sh
-else
-  info "Ollama is up to date ($current_ollama)."
+  if [ -n "$latest_ollama" ] && [ "$current_ollama" != "$latest_ollama" ]; then
+    info "New Ollama version found: $latest_ollama (Current: $current_ollama). Updating..."
+    curl -fsSL https://ollama.com/install.sh | sh
+  else
+    info "Ollama is up to date ($current_ollama)."
+  fi
 fi
 
 # Update OpenCode
-info "Checking for OpenCode updates..."
-export PATH="$PATH:$HOME/.opencode/bin"
-current_opencode=$(opencode --version 2>/dev/null | awk '{print $NF}')
-latest_opencode=$(curl -sL https://opencode.ai/install | grep -m 1 "VERSION=" | cut -d'"' -f2)
+if command -v opencode 2>/dev/null; then
+  info "Checking for OpenCode updates..."
+  export PATH="$PATH:$HOME/.opencode/bin"
+  current_opencode=$(opencode --version 2>/dev/null | awk '{print $NF}')
+  latest_opencode=$(curl -sL https://opencode.ai/install | grep -m 1 "VERSION=" | cut -d'"' -f2)
 
-if [ -n "$latest_opencode" ] && [ "$current_opencode" != "$latest_opencode" ]; then
-  info "New OpenCode version found: $latest_opencode (Current: $current_opencode). Updating..."
-  curl -fsSL https://opencode.ai/install | bash
-else
-  info "OpenCode is up to date ($current_opencode)."
+  if [ -n "$latest_opencode" ] && [ "$current_opencode" != "$latest_opencode" ]; then
+    info "New OpenCode version found: $latest_opencode (Current: $current_opencode). Updating..."
+    curl -fsSL https://opencode.ai/install | bash
+  else
+    info "OpenCode is up to date ($current_opencode)."
+  fi
 fi
 
 # == Apps ==
