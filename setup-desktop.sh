@@ -7,13 +7,9 @@ source "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 
 # NVIDIA check
 clear
-header "Nvidia / GPU Drivers"
-info "Did you install the Nvidia drivers already?"
-
-if ! yn ""; then
-  info "Go and install it first in the driver manager"
-  sleep 1
-  exit 0
+if ! command -v nvidia-smi &>/dev/null; then
+  err "Nvidia driver is not installed. Install it in the driver manager first then redo the installation script"
+  exit 1
 fi
 
 # Update system
@@ -28,7 +24,7 @@ clear
 header "Additional Browsers"
 
 # Helium Browser
-if yn "Do you want to install Helium?" Y; then
+if yn "Do you want to install Helium?" N; then
   # Add Helium's signing public key
   curl -fsSL https://raw.githubusercontent.com/imputnet/helium-linux/main/pubkey.asc | sudo gpg --dearmor -o /usr/share/keyrings/helium.gpg
 
@@ -37,10 +33,16 @@ if yn "Do you want to install Helium?" Y; then
 
   # Install Helium browser
   sudo nala update && sudo nala install -y helium-bin
+
+  # Configure Helium with Firejail if installed
+  if command -v firejail &>/dev/null; then
+    helium_firejail
+  fi
+
 fi
 
 # Brave Browser
-if yn "Do you want to install Brave Browser?" Y; then
+if yn "Do you want to install Brave Browser?" N; then
   sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
   sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
 
@@ -49,7 +51,7 @@ if yn "Do you want to install Brave Browser?" Y; then
 fi
 
 # Librewolf
-if yn "Do you want to install Librewolf?" Y; then
+if yn "Do you want to install Librewolf?" N; then
   sudo extrepo enable librewolf || exit 1
 
   sudo nala update
@@ -67,7 +69,7 @@ if yn "Do you want to install Floorp?" N; then
 fi
 
 # Zen Browser
-if yn "Do you want to install Zen Browser?" Y; then
+if yn "Do you want to install Zen Browser?" N; then
   flatpak install flathub app.zen_browser.zen --noninteractive
 fi
 
@@ -77,31 +79,9 @@ header "Additional Tools and Games"
 # OnlyOffice
 if yn "Install OnlyOffice?" Y; then flatpak install flathub org.onlyoffice.desktopeditors --noninteractive; fi
 
-# Game Dev
-if yn "Do you want to install GameDev Apps?" Y; then
-  mkdir -p "$HOME/Projects/Programs"
-
-  info "Installing Godot..."
-  curl -fL \
-    https://github.com/godotengine/godot/releases/download/4.6.2-stable/Godot_v4.6.2-stable_linux.x86_64.zip \
-    -o "$HOME/Projects/Programs/Godot_v4.6.2-stable_linux.x86_64.zip" || exit 1
-
-  unzip -o "$HOME/Projects/Programs/Godot_v4.6.2-stable_linux.x86_64.zip" -d "$HOME/Projects/Programs"
-
-  curl -fL https://godotengine.org/assets/press/icon_color.svg -o "$HOME/Projects/Programs/godot_icon_color.svg" -d "$HOME/Projects/Programs"
-
-  info "Install LDtk Manually"
-
-  # LibreSprite
-  info "Downloading LibreSprite..."
-  flatpak install flathub com.github.libresprite.LibreSprite --noninteractive
-
-  trash-put "$HOME/Applications/Godot_v4.6.2-stable_linux.x86_64.zip"
-fi
-
 # Games
-if yn "Do you want to install Games aswell?" Y; then
-  flatpak install flathub org.luanti.luanti info.beyondallreason.bar org.openttd.OpenTTD net.openra.OpenRA net.wz2100.wz2100 --noninteractive
+if yn "Do you want to install Games aswell?" N; then
+  flatpak install flathub org.luanti.luanti com.github.Anuken.Mindustry net.openra.OpenRA net.wz2100.wz2100 --noninteractive
 fi
 
 # Code
@@ -206,8 +186,8 @@ fi
 if yn "Do you want to install Oterm?" N; then
   brew install oterm
 
-  mkdir -p "$(oterm --data-dir 2>/dev/null || echo ~/.local/share/oterm)" &&
-    config="$(oterm --data-dir 2>/dev/null || echo ~/.local/share/oterm)/config.json" &&
+  mkdir -p "$(oterm --data-dir &>/dev/null || echo ~/.local/share/oterm)" &&
+    config="$(oterm --data-dir &>/dev/null || echo ~/.local/share/oterm)/config.json" &&
     if [ -f "$config" ]; then
       tmp=$(mktemp) && jq '. + {"splash-screen": false}' "$config" >"$tmp" && mv "$tmp" "$config"
     else

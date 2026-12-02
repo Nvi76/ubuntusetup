@@ -1,0 +1,15 @@
+# Whitelisted Folders
+whitelist ${HOME}/Allowed
+
+# Use the exact path shown in about:profiles
+noblacklist ${HOME}/.config/mozilla
+noblacklist ${HOME}/.cache/mozilla
+whitelist ${HOME}/.config/mozilla/firefox
+whitelist ${HOME}/.cache/mozilla/firefox
+
+# Web Apps (Linux Mint ice)
+noblacklist ${HOME}/.local/share/ice
+whitelist ${HOME}/.local/share/ice
+
+# Others
+dbus-user.talk org.freedesktop.portal.FileChooser

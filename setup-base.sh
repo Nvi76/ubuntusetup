@@ -218,7 +218,7 @@ if yn "Do you want to install NixPkg Manager?" N; then
 
   # Configuring nix
   mkdir -p ~/.config/nix
-  grep -q 'experimental-features = [ "nix-command" "flakes" ]' ~/.config/nix/nix.conf 2>/dev/null || echo 'experimental-features = [ "nix-command" "flakes" ]' >>~/.config/nix/nix.conf
+  grep -q 'experimental-features = [ "nix-command" "flakes" ]' ~/.config/nix/nix.conf &>/dev/null || echo 'experimental-features = [ "nix-command" "flakes" ]' >>~/.config/nix/nix.conf
 
 fi
 
@@ -236,10 +236,10 @@ if yn "Do you want to install Vim & Neovim?" Y; then
   if yn "Do you want to install and configure LazyVim?" Y; then
 
     # Files & Folders
-    mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null || true
-    mv ~/.local/share/nvim ~/.local/share/nvim.bak 2>/dev/null || true
-    mv ~/.local/state/nvim ~/.local/state/nvim.bak 2>/dev/null || true
-    mv ~/.cache/nvim ~/.cache/nvim.bak 2>/dev/null || true
+    mv ~/.config/nvim ~/.config/nvim.bak &>/dev/null || true
+    mv ~/.local/share/nvim ~/.local/share/nvim.bak &>/dev/null || true
+    mv ~/.local/state/nvim ~/.local/state/nvim.bak &>/dev/null || true
+    mv ~/.cache/nvim ~/.cache/nvim.bak &>/dev/null || true
 
     # Clone LazyVim starter
     info "Cloning LazyVim starter..."
@@ -250,7 +250,7 @@ if yn "Do you want to install Vim & Neovim?" Y; then
 
     # Enable system clipboard
     mkdir -p ~/.config/nvim/lua/config
-    grep -q "clipboard.*unnamedplus" ~/.config/nvim/lua/config/options.lua 2>/dev/null || echo 'vim.opt.clipboard = "unnamedplus"' >>~/.config/nvim/lua/config/options.lua
+    grep -q "clipboard.*unnamedplus" ~/.config/nvim/lua/config/options.lua &>/dev/null || echo 'vim.opt.clipboard = "unnamedplus"' >>~/.config/nvim/lua/config/options.lua
 
     # Neovim Config
     nvim

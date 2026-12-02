@@ -55,26 +55,26 @@ if yn "Remove AI Apps?"; then
         info "Removing AI apps..."
 
         if command -v opencode &>/dev/null; then
-            sudo rm -f "$(command -v opencode)" 2>/dev/null || true
+            sudo rm -f "$(command -v opencode)" &>/dev/null || true
             ok "Removed OpenCode binary."
         fi
 
         if command -v ollama &>/dev/null; then
-            sudo rm -f "$(command -v ollama)" 2>/dev/null || true
-            sudo systemctl stop ollama 2>/dev/null || true
-            sudo systemctl disable ollama 2>/dev/null || true
-            rm -f /etc/systemd/system/ollama.service 2>/dev/null || true
-            sudo rm -f /etc/systemd/system/multi-user.target.wants/ollama.service 2>/dev/null || true
+            sudo rm -f "$(command -v ollama)" &>/dev/null || true
+            sudo systemctl stop ollama &>/dev/null || true
+            sudo systemctl disable ollama &>/dev/null || true
+            rm -f /etc/systemd/system/ollama.service &>/dev/null || true
+            sudo rm -f /etc/systemd/system/multi-user.target.wants/ollama.service &>/dev/null || true
             ok "Removed Ollama."
         fi
 
         if flatpak info com.jeffser.Alpaca &>/dev/null; then
-            flatpak remove -y com.jeffser.Alpaca 2>/dev/null || true
+            flatpak remove -y com.jeffser.Alpaca &>/dev/null || true
             ok "Removed Alpaca."
         fi
 
-        rm -rf ~/.config/opencode 2>/dev/null || true
-        rm -rf ~/.ollama 2>/dev/null || true
+        rm -rf ~/.config/opencode &>/dev/null || true
+        rm -rf ~/.ollama &>/dev/null || true
         ok "Removed AI app configs."
 
     else
@@ -94,15 +94,15 @@ case $(pick "Choice [1-2]:" 1 2) in
       1)
         info "Removing GameDev apps..."
 
-        rm -f "$SCRIPT_DIR"/Godot* 2>/dev/null || true
-        rm -f "$SCRIPT_DIR"/LDtk* 2>/dev/null || true
-        rm -f "$SCRIPT_DIR"/LibreSprite* 2>/dev/null || true
+        rm -f "$SCRIPT_DIR"/Godot* &>/dev/null || true
+        rm -f "$SCRIPT_DIR"/LDtk* &>/dev/null || true
+        rm -f "$SCRIPT_DIR"/LibreSprite* &>/dev/null || true
 
-        rm -rf ~/.config/godot 2>/dev/null || true
-        rm -rf ~/.config/ldtk 2>/dev/null || true
-        rm -rf ~/.local/share/LibreSprite 2>/dev/null || true
-        rm -rf ~/.local/share/libresprite 2>/dev/null || true
-        rm -rf ~/.config/GearLever 2>/dev/null || true
+        rm -rf ~/.config/godot &>/dev/null || true
+        rm -rf ~/.config/ldtk &>/dev/null || true
+        rm -rf ~/.local/share/LibreSprite &>/dev/null || true
+        rm -rf ~/.local/share/libresprite &>/dev/null || true
+        rm -rf ~/.config/GearLever &>/dev/null || true
         ok "Removed GameDev apps and configs."
         ;;
 

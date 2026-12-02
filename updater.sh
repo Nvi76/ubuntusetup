@@ -32,9 +32,9 @@ sudo nala full-upgrade -y || exit 1
 clear
 header "AI Tools"
 # Update Ollama
-if command -v ollama 2>/dev/null; then
+if command -v ollama &>/dev/null; then
   info "Checking for Ollama updates..."
-  current_ollama=$(ollama -v 2>/dev/null | awk '{print $NF}' | sed 's/^v//')
+  current_ollama=$(ollama -v | awk '{print $NF}' | sed 's/^v//' | cat)
   latest_ollama=$(curl -sL https://api.github.com/repos/ollama/ollama/releases/latest | grep -oP '"tag_name": "v\K[^"]*')
 
   if [ -n "$latest_ollama" ] && [ "$current_ollama" != "$latest_ollama" ]; then
@@ -46,10 +46,10 @@ if command -v ollama 2>/dev/null; then
 fi
 
 # Update OpenCode
-if command -v opencode 2>/dev/null; then
+if command -v opencode &>/dev/null; then
   info "Checking for OpenCode updates..."
   export PATH="$PATH:$HOME/.opencode/bin"
-  current_opencode=$(opencode --version 2>/dev/null | awk '{print $NF}')
+  current_opencode=$(opencode --version | awk '{print $NF}')
   latest_opencode=$(curl -sL https://opencode.ai/install | grep -m 1 "VERSION=" | cut -d'"' -f2)
 
   if [ -n "$latest_opencode" ] && [ "$current_opencode" != "$latest_opencode" ]; then
@@ -90,9 +90,9 @@ clear
 header "Shell Tools"
 # Update ble.sh (git install)
 if [ -d "$HOME/.local/share/blesh" ] && [ ! -f "$HOME/.local/share/blesh/.git" ]; then
-  if command -v nix &>/dev/null && nix profile list 2>/dev/null | grep -q ble-sh; then
+  if command -v nix &>/dev/null && nix profile list | grep -q ble-sh &>/dev/null; then
     info "Updating ble.sh via nix..."
-    nix profile upgrade ble-sh 2>/dev/null || true
+    nix profile upgrade ble-sh &>/dev/null || true
   fi
 fi
 

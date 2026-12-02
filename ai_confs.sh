@@ -172,14 +172,14 @@ EOF
 }
 
 detect_installed_models() {
-  ollama list 2>/dev/null | awk 'NR>1 {print $1}'
+  ollama list | awk 'NR>1 {print $1}' &>/dev/null
 }
 
 get_model_capabilities() {
   local model="$1"
 
   local info
-  info="$(ollama show "$model" 2>/dev/null || true)"
+  info="$(ollama show "$model" &>/dev/null || true)"
 
   local HAS_TOOLS=false
   local HAS_VISION=false
@@ -277,7 +277,7 @@ detect_and_enable_model_capabilities() {
   local model="$1"
 
   local model_info
-  model_info="$(ollama show "$model" 2>/dev/null || true)"
+  model_info="$(ollama show "$model" &>/dev/null || true)"
 
   local capabilities="{}"
   local model_options="{}"
@@ -421,14 +421,14 @@ check_model_context() {
   local model="$1"
   local current_ctx
 
-  current_ctx="$(ollama show "$model" 2>/dev/null | grep -i "context length" | awk '{print $NF}' || echo "unknown")"
+  current_ctx="$(ollama show "$model" | grep -i "context length" | awk '{print $NF}' || echo "unknown" | cat)"
 
   if [[ "$current_ctx" == "unknown" ]]; then
     return 1
   fi
 
   local num_ctx
-  num_ctx="$(ollama show "$model" 2>/dev/null | grep -i "num.ctx" | awk '{print $2}' || echo "4096")"
+  num_ctx="$(ollama show "$model" | grep -i "num.ctx" | awk '{print $2}' || echo "4096" | cat)"
 
   if [[ "$num_ctx" -lt 8192 ]]; then
     echo "WARNING: $model has context window of $num_ctx (recommended: 16384+ for OpenCode)"

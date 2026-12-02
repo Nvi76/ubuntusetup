@@ -169,15 +169,39 @@ EOF
   esac
 }
 
+configure_helium_desktop() {
+  header "Configuring Helium Browser Desktop Entry"
+
+  local desktop_file="/usr/share/applications/helium.desktop"
+  local backup_file="${desktop_file}.backup"
+
+  if [ ! -f "$desktop_file" ]; then
+    err "Helium desktop file not found at $desktop_file"
+    return 1
+  fi
+
+  info "Creating backup of original desktop file..."
+  cp "$desktop_file" "$backup_file"
+
+  info "Configuring helium.desktop to use firejail profile..."
+
+  sed -i 's|^Exec=helium %U|Exec=firejail --profile=$HOME/.config/firejail/helium.profile helium-browser %U|' "$desktop_file"
+  sed -i 's|^Exec=helium$|Exec=firejail --profile=$HOME/.config/firejail/helium.profile helium-browser|' "$desktop_file"
+
+  if grep -q "firejail --profile=$HOME/.config/firejail/helium.profile" "$desktop_file"; then
+    ok "Helium desktop entry configured successfully"
+    info "Desktop file updated at $desktop_file"
+  else
+    err "Failed to configure helium.desktop"
+    return 1
+  fi
+}
+
 # == Shell Configs ==
 
 configure_bash() {
 
   header "Configuring Bash"
-
-  # bash-completion
-  info "Installing bash-completion..."
-  sudo nala install -y bash-completion
 
   # Install Atuin
   if ! command -v atuin &>/dev/null; then
@@ -202,7 +226,7 @@ configure_bash() {
       ;;
     esac
 
-    grep -q "blesh/ble.sh" "$HOME/.bashrc" 2>/dev/null || cat >>"$HOME/.bashrc" <<'EOF'
+    grep -q "blesh/ble.sh" "$HOME/.bashrc" &>/dev/null || cat >>"$HOME/.bashrc" <<'EOF'
 # ble.sh
 [ -f "$HOME/.local/share/blesh/ble.sh" ] && source "$HOME/.local/share/blesh/ble.sh"
 EOF
@@ -219,9 +243,9 @@ EOF
   fi
 
   # Clear pre-existing managed sections using a quick pass of sed
-  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.bashrc" 2>/dev/null || true
+  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.bashrc" &>/dev/null || true
 
-  grep -q "=== setup-base.sh managed block" "$HOME/.bashrc" 2>/dev/null || cat >>"$HOME/.bashrc" <<'BASHEOF'
+  grep -q "=== setup-base.sh managed block" "$HOME/.bashrc" &>/dev/null || cat >>"$HOME/.bashrc" <<'BASHEOF'
 # === setup-base.sh managed block ===
 eval "$(atuin init bash)"
 
@@ -242,17 +266,17 @@ alias kate="flatpak run org.kde.kate"
 # Extra functions
 gitpush_installscript() {
     for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
+        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push 2>/dev/null || true
+        git push &>/dev/null || true
     done
 }
 
 gitpush_installscript_force() {
     for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
+        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push --force 2>/dev/null || true
+        git push --force &>/dev/null || true
     done
 }
 
@@ -294,7 +318,7 @@ fi
 # OpenCode
 export PATH="$PATH:$HOME/.opencode/bin"
 if command -v opencode &>/dev/null; then
-    source <(opencode completion bash 2>/dev/null) 2>/dev/null || true
+    source <(opencode completion bash &>/dev/null) &>/dev/null || true
 fi
 
 # === end of setup-base.sh block ===
@@ -308,7 +332,7 @@ configure_zsh() {
   header "Configuring Zsh..."
 
   # Install Zsh
-  if command -v zsh &>/dev/null; then
+  if ! command -v zsh &>/dev/null; then
     info "Installing Zsh"
     sudo nala install -y zsh
   fi
@@ -329,7 +353,7 @@ configure_zsh() {
   fi
 
   # Configure .zshrc plugins
-  if grep -q "^plugins=" "$HOME/.zshrc" 2>/dev/null; then
+  if grep -q "^plugins=" "$HOME/.zshrc" &>/dev/null; then
     sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' "$HOME/.zshrc"
   fi
 
@@ -339,9 +363,9 @@ configure_zsh() {
   fi
 
   # Clear pre-existing managed sections using a quick pass of sed
-  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.zshrc" 2>/dev/null || true
+  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.zshrc" &>/dev/null || true
 
-  grep -q "=== setup-base.sh managed block" "$HOME/.zshrc" 2>/dev/null || cat >>"$HOME/.zshrc" <<'ZSHEOF'
+  grep -q "=== setup-base.sh managed block" "$HOME/.zshrc" &>/dev/null || cat >>"$HOME/.zshrc" <<'ZSHEOF'
 # === setup-base.sh managed block ===
 eval "$(atuin init zsh)"
 
@@ -361,17 +385,17 @@ alias kate="flatpak run org.kde.kate"
 # Extra functions
 gitpush_installscript() {
     for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
+        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push 2>/dev/null || true
+        git push &>/dev/null || true
     done
 }
 
 gitpush_installscript_force() {
     for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" 2>/dev/null || continue
+        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
         git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push --force 2>/dev/null || true
+        git push --force &>/dev/null || true
     done
 }
 
@@ -413,7 +437,7 @@ fi
 # Opencode
 export PATH="$PATH:$HOME/.opencode/bin"
 if command -v opencode &>/dev/null; then
-    source <(opencode completion zsh 2>/dev/null) 2>/dev/null || true
+    source <(opencode completion zsh &>/dev/null) &>/dev/null || true
 fi
 
 # === end of setup-base.sh block ===
@@ -442,7 +466,7 @@ configure_fish() {
   mkdir -p "$FISH_CONFIG_DIR"
 
   # Clear pre-existing managed sections using a quick pass of sed
-  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.config/fish/config.fish" 2>/dev/null || true
+  sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.config/fish/config.fish" &>/dev/null || true
 
   cat >"$FISH_CONFIG_FILE" <<'FISHEOF'
 # === setup-base.sh managed block ===
@@ -478,17 +502,17 @@ alias kate "flatpak run org.kde.kate "
 # Extra functions
 function gitpush_installscript
     for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig
-        cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
+        cd ~/Projects/Scripts/$dir &>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
-        git push 2>/dev/null; or true
+        git push &>/dev/null; or true
     end
 end
 
 function gitpush_installscript_force
     for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig
-        cd ~/Projects/Scripts/$dir 2>/dev/null; or continue
+        cd ~/Projects/Scripts/$dir &>/dev/null; or continue
         git add .; and git diff --cached --quiet; or git commit -m "New changes"
-        git push --force 2>/dev/null; or true
+        git push --force &>/dev/null; or true
     end
 end
 
