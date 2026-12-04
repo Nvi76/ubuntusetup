@@ -181,9 +181,10 @@ if yn "Do you want to install flatpak apps?" Y; then
     --noninteractive
 fi
 
-if yn "Do you want to install media apps (Gimp & Kdenlive?)" Y; then
+if yn "Do you want to install media apps (Gimp, Krita & Kdenlive?)" Y; then
   flatpak install flathub \
     org.gimp.GIMP \
+    org.kde.krita \
     org.kde.kdenlive \
     --noninteractive
 fi
