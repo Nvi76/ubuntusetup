@@ -83,3 +83,15 @@ if yn "Remove AI Apps?"; then
 else
   info "Command Failed or Cancelled"
 fi
+
+# Remove GameDev Apps
+clear
+header "GameDev Apps"
+if yn "Remove GameDev Apps"; then
+  info "Removing GameDev apps..."
+  rm -f "$SCRIPT_DIR"/Godot* 2>/dev/null || true
+  rm -f "$SCRIPT_DIR"/LibreSprite* 2>/dev/null || true
+  ok "Removed GameDev apps and configs."
+else
+  info "Skipping GameDev removal."
+fi

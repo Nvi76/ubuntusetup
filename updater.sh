@@ -30,23 +30,6 @@ fi
 # Update system
 sudo nala full-upgrade -y || exit 1
 
-# == AI tools ==
-clear
-header "AI Tools"
-# Update Ollama
-if command -v ollama &>/dev/null; then
-  info "Checking for Ollama updates..."
-  current_ollama=$(ollama -v | awk '{print $NF}' | sed 's/^v//' | cat)
-  latest_ollama=$(curl -sL https://api.github.com/repos/ollama/ollama/releases/latest | grep -oP '"tag_name": "v\K[^"]*')
-
-  if [ -n "$latest_ollama" ] && [ "$current_ollama" != "$latest_ollama" ]; then
-    info "New Ollama version found: $latest_ollama (Current: $current_ollama). Updating..."
-    curl -fsSL https://ollama.com/install.sh | sh
-  else
-    info "Ollama is up to date ($current_ollama)."
-  fi
-fi
-
 # Update OpenCode
 if command -v opencode &>/dev/null; then
   info "Checking for OpenCode updates..."
@@ -90,25 +73,6 @@ fi
 # == Shell Tools ==
 clear
 header "Shell Tools"
-# Update ble.sh (git install)
-if [ -d "$HOME/.local/share/blesh" ] && [ ! -f "$HOME/.local/share/blesh/.git" ]; then
-  if command -v nix &>/dev/null && nix profile list | grep -q ble-sh &>/dev/null; then
-    info "Updating ble.sh via nix..."
-    nix profile upgrade ble-sh &>/dev/null || true
-  fi
-fi
-
-if [ -d "$HOME/.local/share/blesh/.git" ]; then
-  info "Updating ble.sh..."
-  git -C "$HOME/.local/share/blesh" pull --recurse-submodules
-  make -C "$HOME/.local/share/blesh" install PREFIX="$HOME/.local"
-fi
-
-# Update Oh My Zsh
-if [ -d "$HOME/.oh-my-zsh/.git" ]; then
-  info "Updating Oh My Zsh..."
-  git -C "$HOME/.oh-my-zsh" pull --ff-only
-fi
 
 # Update zsh plugins
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
