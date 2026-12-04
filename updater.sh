@@ -23,7 +23,9 @@ sudo rkhunter --update || exit 1
 sudo systemctl start clamav-freshclam || exit 1
 
 # Update Hblock
-hblock || exit 1
+if command -v hblock &>/dev/null; then
+  hblock || exit 1
+fi
 
 # Update system
 sudo nala full-upgrade -y || exit 1

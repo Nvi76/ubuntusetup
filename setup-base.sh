@@ -23,7 +23,7 @@ sudo nala install -y build-essential figlet extrepo vulkan-tools build-essential
   apparmor-utils apparmor-profiles apparmor-profiles-extra wget curl jq software-properties-common gawk shellcheck
 
 # Hblock
-if yn "Do you want to install Hblock?" Y; then
+if yn "Do you want to install Hblock?" N; then
   curl -o /tmp/hblock 'https://raw.githubusercontent.com/hectorm/hblock/v3.5.1/hblock' &&
     echo 'd010cb9e0f3c644e9df3bfb387f42f7dbbffbbd481fb50c32683bbe71f994451  /tmp/hblock' | shasum -c &&
     sudo mv /tmp/hblock /usr/local/bin/hblock &&
@@ -60,7 +60,7 @@ if yn "Install & Configure Rkhunter?" Y; then
 fi
 
 # Firejail Configuration
-if yn "Install & Configure Firejail?" Y; then
+if yn "Install & Configure Firejail?" N; then
   firejail_install
 fi
 
@@ -201,7 +201,7 @@ if yn "Do you want to install Homebrew and Homebrew Apps?" Y; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
   # Homebrew Apps
-  brew install fzf mailsy thefuck trash-cli fastfetch
+  brew install fzf mailsy
 
   # Install Apps from Homebrew
   if yn "Install Apps From Homebrew?" Y; then

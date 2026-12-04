@@ -208,40 +208,6 @@ configure_bash() {
     curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
   fi
 
-  # ble.sh
-  if yn "Do you want to install ble.sh?" N; then
-    echo "How would you like to install ble.sh?"
-    echo "1) Git"
-    echo "2) Nix"
-    case $(pick "[1-2]" 1 2) in
-    '1')
-      git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git /tmp/ble.sh
-      make -C /tmp/ble.sh install PREFIX="$HOME/.local"
-      ;;
-    '2')
-      nix profile install nixpkgs#ble-sh
-      ;;
-    *)
-      err "Invalid choice. Skipping ble.sh."
-      ;;
-    esac
-
-    grep -q "blesh/ble.sh" "$HOME/.bashrc" &>/dev/null || cat >>"$HOME/.bashrc" <<'EOF'
-# ble.sh
-[ -f "$HOME/.local/share/blesh/ble.sh" ] && source "$HOME/.local/share/blesh/ble.sh"
-EOF
-
-    cat >~/.blerc <<'EOF'
-bleopt complete_auto_delay=200
-bleopt highlight_syntax=
-bleopt complete_auto_history=
-HISTSIZE=5000
-HISTFILESIZE=10000
-shopt -s histappend
-bleopt edit_bell=vbell
-EOF
-  fi
-
   # Clear pre-existing managed sections using a quick pass of sed
   sed -i '/^# === setup-base.sh managed block ===$/,/^# === end of setup-base.sh block ===$/d' "$HOME/.bashrc" &>/dev/null || true
 
@@ -280,39 +246,9 @@ gitpush_installscript_force() {
     done
 }
 
-# Copy Ai models to folder
-ollama_model() {
-  local model_name=$1
-
-  if [ -z "$model_name" ]; then
-    echo "Usage: copy_ollama_model <model-name>"
-    return 1
-  fi
-
-  ollama export "$model_name" "./${model_name//:/_}.bin"
-  echo "Model '$model_name' exported to $(pwd)/${model_name//:/_}.bin"
-}
-
-ollama_models_all() {
-  local export_dir="./ollama-backup"
-  mkdir -p "$export_dir"
-
-  ollama list --format json | jq -r '.[].name' | while read model; do
-    echo "Exporting $model..."
-    ollama export "$model" "$export_dir/${model//:/_}.bin"
-  done
-
-  echo "All models exported to $export_dir"
-}
-
 # Homebrew
 if [ -f /home/linuxbrew/.linuxbrew/bin/brew ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-fi
-
-# Thefuck
-if command -v thefuck &>/dev/null; then
-    eval "$(thefuck --alias)"
 fi
 
 # OpenCode
@@ -399,39 +335,9 @@ gitpush_installscript_force() {
     done
 }
 
-# Copy Ai models to folder
-ollama_model() {
-  local model_name=$1
-
-  if [ -z "$model_name" ]; then
-    echo "Usage: copy_ollama_model <model-name>"
-    return 1
-  fi
-
-  ollama export "$model_name" "./${model_name//:/_}.bin"
-  echo "Model '$model_name' exported to $(pwd)/${model_name//:/_}.bin"
-}
-
-ollama_models_all() {
-  local export_dir="./ollama-backup"
-  mkdir -p "$export_dir"
-
-  ollama list --format json | jq -r '.[].name' | while read model; do
-    echo "Exporting $model..."
-    ollama export "$model" "$export_dir/${model//:/_}.bin"
-  done
-
-  echo "All models exported to $export_dir"
-}
-
 # Homebrew
 if [ -f /home/linuxbrew/.linuxbrew/bin/brew ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-fi
-
-# Thefuck
-if command -v thefuck &>/dev/null; then
-    eval "$(thefuck --alias)"
 fi
 
 # Opencode
@@ -516,83 +422,9 @@ function gitpush_installscript_force
     end
 end
 
-# Copy Ai models to folder
-function ollama_model
-    set -l model_name $argv[1]
-
-    if test -z "$model_name"
-        echo "Usage: ollama_model <model-name>"
-        return 1
-    end
-
-    set -l parts (string split ":" "$model_name")
-    set -l model $parts[1]
-    set -l tag "latest"
-    if test (count $parts) -ge 2
-        set tag $parts[2]
-    end
-
-    set -l manifest_path "$HOME/.ollama/models/manifests/registry.ollama.ai/library/$model/$tag"
-
-    if not test -f "$manifest_path"
-        echo "Model '$model_name' not found in Ollama store"
-        return 1
-    end
-
-    set -l digest (jq -r '.layers[] | select(.mediaType == "application/vnd.ollama.image.model") | .digest' "$manifest_path")
-
-    if test -z "$digest"
-        echo "Could not find model data layer for '$model_name'"
-        return 1
-    end
-
-    set -l blob_name (string replace ":" "-" "$digest")
-    set -l blob_path "$HOME/.ollama/models/blobs/$blob_name"
-
-    if not test -f "$blob_path"
-        echo "Model blob not found at $blob_path"
-        return 1
-    end
-
-    set -l filename (string replace ":" "_" "$model_name").bin
-    cp "$blob_path" "./$filename"
-    echo "Model '$model_name' exported to "(pwd)"/"$filename
-end
-
-function ollama_models_all
-    set -l export_dir "./ollama-backup"
-    mkdir -p "$export_dir"
-
-    for manifest_path in $HOME/.ollama/models/manifests/registry.ollama.ai/library/*/*
-        set -l name (basename (dirname "$manifest_path"))
-        set -l tag (basename "$manifest_path")
-        set -l model "$name:$tag"
-
-        echo "Exporting $model..."
-        set -l digest (jq -r '.layers[] | select(.mediaType == "application/vnd.ollama.image.model") | .digest' "$manifest_path")
-
-        if test -n "$digest"
-            set -l blob_name (string replace ":" "-" "$digest")
-            set -l blob_path "$HOME/.ollama/models/blobs/$blob_name"
-
-            if test -f "$blob_path"
-                set -l filename (string replace ":" "_" "$model").bin
-                cp "$blob_path" "$export_dir/$filename"
-            end
-        end
-    end
-
-    echo "All models exported to $export_dir"
-end
-
 # Homebrew
 if test -f /home/linuxbrew/.linuxbrew/bin/brew
     /home/linuxbrew/.linuxbrew/bin/brew shellenv | source
-end
-
-# Thefuck
-if command -v thefuck >/dev/null
-    thefuck --alias | source
 end
 
 # === end of setup-base.sh block ===

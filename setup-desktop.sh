@@ -59,7 +59,7 @@ if yn "Do you want to install Librewolf?" N; then
 fi
 
 # Mullvad Browser
-if yn "Do you want to install Mullvad Browser?" Y; then
+if yn "Do you want to install Mullvad Browser?" N; then
   flatpak install flathub net.mullvad.MullvadBrowser --noninteractive
 fi
 
@@ -80,7 +80,7 @@ header "Additional Tools and Games"
 if yn "Install OnlyOffice?" Y; then flatpak install flathub org.onlyoffice.desktopeditors --noninteractive; fi
 
 # Games
-if yn "Do you want to install Games aswell?" N; then
+if yn "Do you want to install Games aswell?" Y; then
   flatpak install flathub org.luanti.luanti com.github.Anuken.Mindustry net.openra.OpenRA net.wz2100.wz2100 --noninteractive
 fi
 
@@ -158,21 +158,6 @@ if yn "Do you want to install VirtManager (GnomeBoxes)" N; then
   flatpak install flathub org.gnome.Boxes --noninteractive
 fi
 
-# AI Tools
-clear
-header "AI Tools"
-
-# Ollama
-if yn "Do you want to install Ollama?" N; then
-  info "Installing Dependencies..."
-  sudo nala install -y nvidia-cuda-toolkit
-
-  curl -fsSL https://ollama.com/install.sh | sh
-
-  info "Enabling system service..."
-  sudo systemctl enable ollama
-fi
-
 # OpenCode
 if yn "Do you want to install OpenCode?" Y; then
   info "Installing OpenCode..."
@@ -180,34 +165,6 @@ if yn "Do you want to install OpenCode?" Y; then
 
   # Load OpenCode On Current Session
   export PATH="$HOME/.local/bin:$PATH"
-fi
-
-# Oterm
-if yn "Do you want to install Oterm?" N; then
-  brew install oterm
-
-  mkdir -p "$(oterm --data-dir &>/dev/null || echo ~/.local/share/oterm)" &&
-    config="$(oterm --data-dir &>/dev/null || echo ~/.local/share/oterm)/config.json" &&
-    if [ -f "$config" ]; then
-      tmp=$(mktemp) && jq '. + {"splash-screen": false}' "$config" >"$tmp" && mv "$tmp" "$config"
-    else
-      echo '{"splash-screen": false}' >"$config"
-    fi
-fi
-
-# Alpaca
-if yn "Do you want to install Alpaca?" N; then
-  flatpak install flathub com.jeffser.Alpaca --noninteractive
-fi
-
-# Run AI configuration
-has_ollama=$(command -v ollama)
-has_opencode=$(command -v opencode)
-
-if [ -n "$has_ollama" ] || [ -n "$has_opencode" ]; then
-  clear
-  echo "Configuring AI tools..."
-  "$SCRIPT_DIR"/ai_confs.sh
 fi
 
 # == Flatpaks ==
