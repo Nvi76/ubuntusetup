@@ -5,7 +5,7 @@ source "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 sudo -v
 
 # Chmod +x all files
-chmod +x updater.sh removeconf.sh setup-desktop.sh ai_confs.sh
+chmod +x updater.sh removeconf.sh setup-desktop.sh
 
 # Backup hosts & Copy file
 sudo cp /etc/hosts "$SCRIPT_DIR"/hosts.backup
