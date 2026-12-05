@@ -36,9 +36,8 @@ if yn "Do you want to install Helium?" N; then
 
   # Configure Helium with Firejail if installed
   if command -v firejail &>/dev/null; then
-    helium_firejail
+    configure_helium_desktop
   fi
-
 fi
 
 # Brave Browser
@@ -224,7 +223,7 @@ case $(pick "Choice [1-3]:" 1 3) in
 esac
 
 # Final Checks
-sudo nala full-upgrade
+sudo nala full-upgrade -y
 ok "Final System Update Complete" || exit 1
 
 ok "Setup Complete. Please Reboot Your PC"

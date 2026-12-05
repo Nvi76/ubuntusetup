@@ -172,21 +172,33 @@ EOF
 configure_helium_desktop() {
   header "Configuring Helium Browser Desktop Entry"
 
-  local desktop_file="/usr/share/applications/helium.desktop"
+  local system_desktop="/usr/share/applications/helium.desktop"
+  local local_dir="$HOME/.local/share/applications"
+  local desktop_file="$local_dir/helium.desktop"
   local backup_file="${desktop_file}.backup"
 
-  if [ ! -f "$desktop_file" ]; then
-    err "Helium desktop file not found at $desktop_file"
-    return 1
-  fi
+  # Ensure local applications directory exists
+  mkdir -p "$local_dir"
 
-  info "Creating backup of original desktop file..."
-  cp "$desktop_file" "$backup_file"
+  # If local override doesn't exist yet, copy it from the system-wide installation
+  if [ ! -f "$desktop_file" ]; then
+    if [ -f "$system_desktop" ]; then
+      cp "$system_desktop" "$desktop_file"
+      info "Copied system desktop file to local user directory..."
+    else
+      err "Helium desktop file not found at $system_desktop"
+      return 1
+    fi
+  else
+    info "Creating backup of existing local desktop file..."
+    cp "$desktop_file" "$backup_file"
+  fi
 
   info "Configuring helium.desktop to use firejail profile..."
 
-  sed -i 's|^Exec=helium %U|Exec=firejail --profile=$HOME/.config/firejail/helium.profile helium-browser %U|' "$desktop_file"
-  sed -i 's|^Exec=helium$|Exec=firejail --profile=$HOME/.config/firejail/helium.profile helium-browser|' "$desktop_file"
+  # Use double quotes so $HOME expands correctly to the user's actual home path
+  sed -i "s|^Exec=helium %U|Exec=firejail --profile=$HOME/.config/firejail/helium.profile helium-browser %U|" "$desktop_file"
+  sed -i "s|^Exec=helium$|Exec=firejail --profile=$HOME/.config/firejail/helium.profile helium-browser|" "$desktop_file"
 
   if grep -q "firejail --profile=$HOME/.config/firejail/helium.profile" "$desktop_file"; then
     ok "Helium desktop entry configured successfully"
