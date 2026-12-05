@@ -98,40 +98,6 @@ else
   info "Skipping, Nix is not installed or not in the PATH"
 fi
 
-# == Shell Tools ==
-clear
-header "Shell Tools"
-# Update ble.sh (git install)
-if [ -d "$HOME/.local/share/blesh" ] && [ ! -f "$HOME/.local/share/blesh/.git" ]; then
-  if command -v nix &>/dev/null && nix profile list | grep -q ble-sh &>/dev/null; then
-    info "Updating ble.sh via nix..."
-    nix profile upgrade ble-sh &>/dev/null || true
-  fi
-fi
-
-if [ -d "$HOME/.local/share/blesh/.git" ]; then
-  info "Updating ble.sh..."
-  git -C "$HOME/.local/share/blesh" pull --recurse-submodules
-  make -C "$HOME/.local/share/blesh" install PREFIX="$HOME/.local"
-fi
-
-# Update Oh My Zsh
-if [ -d "$HOME/.oh-my-zsh/.git" ]; then
-  info "Updating Oh My Zsh..."
-  git -C "$HOME/.oh-my-zsh" pull --ff-only
-fi
-
-# Update zsh plugins
-ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-if [ -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions/.git" ]; then
-  info "Updating zsh-autosuggestions..."
-  git -C "$ZSH_CUSTOM/plugins/zsh-autosuggestions" pull --ff-only
-fi
-if [ -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting/.git" ]; then
-  info "Updating zsh-syntax-highlighting..."
-  git -C "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" pull --ff-only
-fi
-
 # == Power Management ==
 # Update auto-cpufreq
 if command -v auto-cpufreq &>/dev/null; then
