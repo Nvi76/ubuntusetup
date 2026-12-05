@@ -36,7 +36,7 @@ BROWSERS=()
 
 if yn "Do you want to install Portmaster?" Y; then
   info "Downloading Portmaster"
-  curl -fL https://updates.safing.io/latest/linux_amd64/packages/Portmaster_2.1.7_amd64.deb \
+  curl -fsSL https://updates.safing.io/latest/linux_all/packages/install.sh \
     -o portmaster.deb
 
   sudo nala install -y ./portmaster.deb || sudo apt -f install -y
