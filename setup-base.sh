@@ -218,7 +218,7 @@ if yn "Do you want to install NixPkg Manager?" N; then
 
   # Configuring nix
   mkdir -p ~/.config/nix
-  grep -q 'experimental-features = [ "nix-command" "flakes" ]' ~/.config/nix/nix.conf &>/dev/null || echo 'experimental-features = [ "nix-command" "flakes" ]' >>~/.config/nix/nix.conf
+  grep -q 'experimental-features = nix-command flakes' ~/.config/nix/nix.conf &>/dev/null || echo 'experimental-features = nix-command flakes' >>~/.config/nix/nix.conf
 
 fi
 

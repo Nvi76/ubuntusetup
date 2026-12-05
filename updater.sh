@@ -17,13 +17,13 @@ header() {
 clear
 header "Security"
 # Update ClamAV & Rkhunter
-if command -v clamscan -h &>/dev/null; then
+if command -v clamscan &>/dev/null; then
   sudo systemctl stop clamav-freshclam || exit 1
   sudo freshclam || exit 1
   sudo systemctl start clamav-freshclam || exit 1
 fi
 
-if command -v rkhunter --version &>/dev/null; then
+if command -v rkhunter &>/dev/null; then
   sudo rkhunter --update || exit 1
 fi
 

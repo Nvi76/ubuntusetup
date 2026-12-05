@@ -241,23 +241,6 @@ alias paste="wl-paste >"
 alias rkscan="sudo rkhunter --check --sk"
 alias kate="flatpak run org.kde.kate"
 
-# Extra functions
-gitpush_installscript() {
-    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
-        git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push &>/dev/null || true
-    done
-}
-
-gitpush_installscript_force() {
-    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
-        git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push --force &>/dev/null || true
-    done
-}
-
 # Homebrew
 if [ -f /home/linuxbrew/.linuxbrew/bin/brew ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -285,21 +268,6 @@ configure_zsh() {
     sudo nala install -y zsh
   fi
 
-  # Install zsh-autosuggestions
-  if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]; then
-    git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
-  fi
-
-  # Install zsh-syntax-highlighting
-  if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" ]; then
-    git clone https://github.com/zsh-users/zsh-syntax-highlighting "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting"
-  fi
-
-  # Configure .zshrc plugins
-  if grep -q "^plugins=" "$HOME/.zshrc" &>/dev/null; then
-    sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' "$HOME/.zshrc"
-  fi
-
   # Install Atuin
   if ! command -v atuin &>/dev/null; then
     curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh || exit 1
@@ -324,23 +292,6 @@ alias copy="wl-copy <"
 alias paste="wl-paste >"
 alias rkscan="sudo rkhunter --check --sk"
 alias kate="flatpak run org.kde.kate"
-
-# Extra functions
-gitpush_installscript() {
-    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
-        git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push &>/dev/null || true
-    done
-}
-
-gitpush_installscript_force() {
-    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig; do
-        cd ~/Projects/Scripts/"$dir" &>/dev/null || continue
-        git add . && git diff --cached --quiet || git commit -m "New changes"
-        git push --force &>/dev/null || true
-    done
-}
 
 # Homebrew
 if [ -f /home/linuxbrew/.linuxbrew/bin/brew ]; then
@@ -411,23 +362,6 @@ alias copy "wl-copy < "
 alias paste "wl-paste > "
 alias rkscan "sudo rkhunter --check --sk "
 alias kate "flatpak run org.kde.kate "
-
-# Extra functions
-function gitpush_installscript
-    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig
-        cd ~/Projects/Scripts/$dir &>/dev/null; or continue
-        git add .; and git diff --cached --quiet; or git commit -m "New changes"
-        git push &>/dev/null; or true
-    end
-end
-
-function gitpush_installscript_force
-    for dir in ubuntusetup fedorasetup voidsetup archsetup nixconfig
-        cd ~/Projects/Scripts/$dir &>/dev/null; or continue
-        git add .; and git diff --cached --quiet; or git commit -m "New changes"
-        git push --force &>/dev/null; or true
-    end
-end
 
 # Homebrew
 if test -f /home/linuxbrew/.linuxbrew/bin/brew
