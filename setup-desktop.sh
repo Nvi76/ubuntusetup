@@ -161,7 +161,7 @@ fi
 # OpenCode
 if yn "Do you want to install OpenCode?" Y; then
   info "Installing OpenCode..."
-  curl -fsSL https://opencode.ai/install | bash
+  curl -fsSL https://opencode.ai/v2/install | bash
 
   # Load OpenCode On Current Session
   export PATH="$HOME/.local/bin:$PATH"

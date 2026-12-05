@@ -51,7 +51,10 @@ fi
 if command -v opencode &>/dev/null; then
   info "Checking for OpenCode updates..."
   export PATH="$PATH:$HOME/.opencode/bin"
+
+  # Get the current version and strip any leading 'v'
   current_opencode=$(opencode --version | awk '{print $NF}')
+  current_opencode="${current_opencode#v}"
 
   # Fetch the latest version from OpenCode's update API endpoint
   metadata=$(curl -fsSL https://opencode.ai/update/api/latest/cli/npm || true)
